@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a>
 </p>
 
-<p align="center"><img src="docs/images/architecture.svg" alt="Architecture: office LAN → TV box → Tailscale tunnel → you" width="900"></p>
+<p align="center"><img src="docs/images/demo.svg" alt="Animated terminal demo: health, discover and apply" width="820"></p>
 
 ---
 
@@ -65,6 +65,8 @@ setup **repeatable, tested and manageable from anywhere**.
 
 ## How it works
 
+<p align="center"><img src="docs/images/architecture.svg" alt="Architecture: office LAN → TV box → Tailscale tunnel → you" width="900"></p>
+
 | Layer | What runs | Role |
 |---|---|---|
 | Box | Android + **Tailscale app** (subnet router, always-on VPN) | Forwards tailnet traffic into the office LAN |
@@ -95,6 +97,8 @@ tvbox-router --version
 ```
 
 ## Quick start (15 minutes)
+
+<p align="center"><img src="docs/images/quickstart.svg" alt="Six steps: connect, clean up, tune, Tailscale, route, lock" width="900"></p>
 
 **1. Point the tool at the box** (its LAN IP the first time):
 
@@ -171,6 +175,8 @@ machine-readable output.
 tvbox-router discover --open
 ```
 
+<p align="center"><img src="docs/images/discovery.svg" alt="Discovery pipeline: subnet sources → merge → sweep → identify → reports" width="900"></p>
+
 One command, every network:
 
 1. **Collects subnets** from four sources, merged and de-duplicated:
@@ -187,7 +193,9 @@ One command, every network:
    and FTP, Markdown, and JSON. `reports/latest.json` is the inventory that `wol` reads.
 
 Subnets larger than `--max-hosts` (default 1024) are skipped with a note. Probes are read-only:
-TCP connect plus one `GET /` on web ports. Two `/24` subnets take about 2½ minutes.
+TCP connect plus one `GET /` on web ports. Two `/24` subnets take about 2½ minutes. The HTML
+report is shown in [Features](#features); open [docs/demo/report.html](docs/demo/report.html) for
+the full demo page.
 
 ## Wake-on-LAN
 
@@ -212,10 +220,7 @@ tvbox-router wol 192.168.1.44 --mac aa:bb:cc:dd:ee:ff --via box
 Declare the desired state of every box in `fleet.toml`
 ([example](fleet.example.toml)) and let GitHub Actions converge them:
 
-```
- git push ──► GitHub Actions ──(ephemeral tailnet node, tag:ci)──► adb ──► box: tvbox-router apply
-                 every push to main + every 30 min · offline boxes are retried
-```
+<p align="center"><img src="docs/images/gitops.svg" alt="GitOps flow: git push → GitHub Actions → tailnet → boxes (applied / up-to-date / offline)" width="900"></p>
 
 ```bash
 tvbox-router apply --dry-run      # what would change
@@ -223,8 +228,10 @@ tvbox-router apply                # converge; records a config hash on the box
 tvbox-router apply                # → [up-to-date]: nothing touched
 ```
 
+<p align="center"><img src="docs/images/apply.png" alt="apply output: dry run, applied, up-to-date, offline" width="720"></p>
+
 A box that was offline is updated within about 30 minutes of coming back. Setup (a Tailscale
-OAuth client, a dedicated CI adb key and four repository secrets) takes about 10 minutes; see
+OAuth client, a dedicated CI adb key and a handful of repository secrets) takes about 10 minutes; see
 **[docs/DEPLOY.md](docs/DEPLOY.md)**. If you prefer a pull model, run
 [`scripts/pull-agent.sh`](scripts/pull-agent.sh) on any always-on Linux host in your tailnet.
 
@@ -239,6 +246,8 @@ OAuth client, a dedicated CI adb key and four repository secrets) takes about 10
   router), add that route in the app too. Once it's approved, `discover` finds it automatically.
 
 ## Security
+
+<p align="center"><img src="docs/images/security.svg" alt="Defence in depth: tunnel, adb key auth, verified installs, secrets hygiene, reversible changes" width="900"></p>
 
 - **Network adb means full control of the box.** Run `lock-adb` so that only authorized RSA keys
   can connect. Keep `~/.android/adbkey` private and backed up. An unknown PC still triggers an

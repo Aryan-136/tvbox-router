@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1220;font:15px/1.5 Consolas,ui-monospace,monospace;color:#d1d5db}
+.win{margin:18px;border-radius:12px;background:#111827;box-shadow:0 10px 30px #0008;overflow:hidden}
+.bar{background:#1f2937;padding:10px 14px} .d{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+pre{margin:0;padding:16px 22px;white-space:pre} .p{color:#67e8f9} .t{color:#86efac}
+.b{color:#93c5fd} .y{color:#fde68a} .m{color:#9ca3af} .r{color:#fca5a5}
+</style></head><body><div class="win"><div class="bar"><span class="d" style="background:#ef4444"></span>
+<span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span></div><pre><span class="p">$ tvbox-router apply --dry-run</span>
+[<span class="y">would-apply</span>] hq  (config 9de912ed5806aa5b)
+<span class="t">             + ensure Tailscale auto-start</span>
+<span class="t">             + apply server settings</span>
+<span class="t">             + remove 3 apps: com.google.android.youtube, org.xbmc.kodi, com.android.music</span>
+[    <span class="m">offline</span>] warehouse  (config 41c0e7a1b2d3f4a5)
+<span class="r">             ! cannot connect to 100.64.0.12:5555: connection timed out</span>
+
+<span class="p">$ tvbox-router apply</span>
+[    <span class="t">applied</span>] hq  (config 9de912ed5806aa5b)
+<span class="t">             + Tailscale auto-start ensured</span>
+<span class="t">             + server settings applied</span>
+<span class="t">             + removed 3 apps</span>
+[ <span class="b">up-to-date</span>] branch  (config 7d0f3c9b22e1a4c8)
+[    <span class="m">offline</span>] warehouse  (config 41c0e7a1b2d3f4a5)
+
+<span class="p">$ tvbox-router apply</span>
+[ <span class="b">up-to-date</span>] hq  (config 9de912ed5806aa5b)
+[ <span class="b">up-to-date</span>] branch  (config 7d0f3c9b22e1a4c8)
+[    <span class="m">offline</span>] warehouse  (config 41c0e7a1b2d3f4a5)</pre></div></body></html>

@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows
 - `add-adb-key`: authorizes another PC or CI runner on the box (idempotent).
 - `scripts/pull-agent.sh`: a pull-based alternative for an always-on Linux host.
 - README rewritten with a table of contents, features, quick start, troubleshooting and FAQ.
+- Images: animated terminal demo, quick-start, discovery, GitOps and security diagrams, an `apply` screenshot and a social preview card.
 
 ### Fixed
 - `adbkey.pub` files whose comment contains a space (Windows usernames such as `user@IT Manager`)

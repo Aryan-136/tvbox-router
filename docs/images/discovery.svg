@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">tvbox-router discover: one command, every network</text>
+
+  <!-- sources -->
+  <text x="24" y="66" font-size="12" font-weight="700" fill="#64748b">SUBNET SOURCES</text>
+  <g font-size="12.5" fill="#0f172a">
+    <rect x="24" y="76" width="190" height="38" rx="8" fill="#ecfdf5" stroke="#10b981"/><text x="38" y="100">📦 Box LAN (adb)</text>
+    <rect x="24" y="122" width="190" height="38" rx="8" fill="#eff6ff" stroke="#3b82f6"/><text x="38" y="146">💻 This PC's adapters</text>
+    <rect x="24" y="168" width="190" height="38" rx="8" fill="#f5f3ff" stroke="#8b5cf6"/><text x="38" y="192">🔗 Tailscale subnet routes</text>
+    <rect x="24" y="214" width="190" height="38" rx="8" fill="#fff7ed" stroke="#f97316"/><text x="38" y="238" font-family="Consolas, monospace" font-size="12">--target 10.0.0.0/24</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.5" fill="none">
+    <path d="M214,95 C 240,95 240,164 262,164"/><path d="M214,141 C 240,141 240,164 262,164"/>
+    <path d="M214,187 C 240,187 240,164 262,164"/><path d="M214,233 C 240,233 240,164 262,164" marker-end="url(#d)"/>
+  </g>
+
+  <!-- stages -->
+  <g>
+    <rect x="264" y="114" width="150" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="339" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Merge</text>
+    <text x="339" y="166" text-anchor="middle" font-size="12" fill="#475569">de-duplicate,</text>
+    <text x="339" y="182" text-anchor="middle" font-size="12" fill="#475569">skip virtual NICs,</text>
+    <text x="339" y="198" text-anchor="middle" font-size="12" fill="#475569">size guard</text>
+  </g>
+  <line x1="414" y1="164" x2="440" y2="164" stroke="#475569" stroke-width="2" marker-end="url(#d)"/>
+  <g>
+    <rect x="442" y="114" width="160" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="522" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Sweep</text>
+    <text x="522" y="166" text-anchor="middle" font-size="12" fill="#475569">ping + TCP on 31 ports</text>
+    <text x="522" y="182" text-anchor="middle" font-size="12" fill="#475569">ARP → MAC addresses</text>
+    <text x="522" y="198" text-anchor="middle" font-size="12" fill="#475569">reverse DNS</text>
+  </g>
+  <line x1="602" y1="164" x2="628" y2="164" stroke="#475569" stroke-width="2" marker-end="url(#d)"/>
+  <g>
+    <rect x="630" y="114" width="150" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="705" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Identify</text>
+    <text x="705" y="166" text-anchor="middle" font-size="12" fill="#475569">ports + HTTP title</text>
+    <text x="705" y="182" text-anchor="middle" font-size="12" fill="#475569">+ service banners</text>
+    <text x="705" y="198" text-anchor="middle" font-size="12" fill="#475569">→ device type</text>
+  </g>
+  <line x1="780" y1="164" x2="806" y2="164" stroke="#475569" stroke-width="2" marker-end="url(#d)"/>
+
+  <!-- outputs -->
+  <text x="808" y="66" font-size="12" font-weight="700" fill="#64748b">REPORTS</text>
+  <g font-size="12.5" fill="#0f172a">
+    <rect x="808" y="96" width="130" height="34" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="822" y="118">🌐 HTML (--open)</text>
+    <rect x="808" y="138" width="130" height="34" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="822" y="160">📝 Markdown</text>
+    <rect x="808" y="180" width="130" height="34" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="822" y="202">🧾 JSON → wol</text>
+  </g>
+
+  <!-- device chips -->
+  <g font-size="11.5" font-weight="600" fill="#fff">
+    <rect x="264" y="240" width="76" height="22" rx="5" fill="#c0392b"/><text x="302" y="255" text-anchor="middle">CCTV/DVR</text>
+    <rect x="346" y="240" width="58" height="22" rx="5" fill="#8e44ad"/><text x="375" y="255" text-anchor="middle">Printer</text>
+    <rect x="410" y="240" width="44" height="22" rx="5" fill="#d35400"/><text x="432" y="255" text-anchor="middle">NAS</text>
+    <rect x="460" y="240" width="88" height="22" rx="5" fill="#2471a3"/><text x="504" y="255" text-anchor="middle">Windows PC</text>
+    <rect x="554" y="240" width="40" height="22" rx="5" fill="#b7950b"/><text x="574" y="255" text-anchor="middle">FTP</text>
+    <rect x="600" y="240" width="58" height="22" rx="5" fill="#2c3e50"/><text x="629" y="255" text-anchor="middle">Router</text>
+    <rect x="664" y="240" width="40" height="22" rx="5" fill="#5d6d7e"/><text x="684" y="255" text-anchor="middle">SSH</text>
+    <rect x="710" y="240" width="70" height="22" rx="5" fill="#117a65"/><text x="745" y="255" text-anchor="middle">Android</text>
+  </g>
+  <text x="264" y="282" font-size="11.5" fill="#64748b">Read-only probes (TCP connect + one GET /). Only scan networks you own or administer.</text>
+</svg>

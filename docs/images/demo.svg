@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 900 440" width="900" height="440" font-family="Consolas, 'SFMono-Regular', Menlo, monospace" font-size="14">
+  <style>
+    text { white-space: pre; }
+    .l { opacity: 0; animation: show 0.15s ease-out forwards; }
+    @keyframes show { to { opacity: 1; } }
+    .p { fill: #67e8f9; } .o { fill: #d1d5db; } .g { fill: #86efac; } .b { fill: #93c5fd; }
+    .m { fill: #9ca3af; } .y { fill: #fde68a; } .r { fill: #fca5a5; }
+    .cur { animation: blink 1s step-end infinite; animation-delay: 8.4s; opacity: 0; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
+  <rect width="900" height="440" rx="14" fill="#0b1220"/>
+  <rect x="0" y="0" width="900" height="36" rx="14" fill="#1f2937"/>
+  <rect x="0" y="22" width="900" height="14" fill="#1f2937"/>
+  <circle cx="22" cy="18" r="6" fill="#ef4444"/><circle cx="42" cy="18" r="6" fill="#f59e0b"/><circle cx="62" cy="18" r="6" fill="#22c55e"/>
+  <text x="450" y="23" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" fill="#9ca3af">tvbox-router — demo data, output abridged</text>
+
+  <text x="24" y="70"  class="l p" style="animation-delay:.4s">$ tvbox-router health</text>
+  <text x="24" y="92"  class="l o" style="animation-delay:1.1s">reachable        <tspan class="g">True</tspan>    uptime_s  86512</text>
+  <text x="24" y="114" class="l o" style="animation-delay:1.3s">tailscale_ip     100.64.0.10   always_on_vpn  <tspan class="g">True</tspan></text>
+  <text x="24" y="136" class="l o" style="animation-delay:1.5s">adb_auth         <tspan class="g">True</tspan>    problems  []    ok  <tspan class="g">True</tspan></text>
+
+  <text x="24" y="180" class="l p" style="animation-delay:2.4s">$ tvbox-router discover --open</text>
+  <text x="24" y="202" class="l m" style="animation-delay:3.1s">scanning 192.168.10.0/24 (254 hosts, 31 ports)</text>
+  <text x="24" y="224" class="l m" style="animation-delay:3.8s">scanning 10.20.0.0/24 (254 hosts, 31 ports)</text>
+  <text x="24" y="246" class="l o" style="animation-delay:4.6s">found 12 hosts: <tspan class="r">2 CCTV</tspan> · <tspan class="y">1 NAS</tspan> · <tspan class="b">1 printer</tspan> · 3 Windows PCs · <tspan class="y">2 FTP</tspan></text>
+  <text x="24" y="268" class="l m" style="animation-delay:5.0s">reports: reports/network-20260115-100221.html  (opened in browser)</text>
+
+  <text x="24" y="312" class="l p" style="animation-delay:5.9s">$ tvbox-router apply</text>
+  <text x="24" y="334" class="l o" style="animation-delay:6.6s">[<tspan class="g">   applied</tspan>] hq          + server settings applied</text>
+  <text x="24" y="356" class="l o" style="animation-delay:7.0s">[<tspan class="b">up-to-date</tspan>] branch      (config 9de912ed5806aa5b)</text>
+  <text x="24" y="378" class="l o" style="animation-delay:7.4s">[<tspan class="m">   offline</tspan>] warehouse   <tspan class="m">! skipped, retried in 30 min</tspan></text>
+
+  <text x="24" y="414" class="l p" style="animation-delay:8.2s">$ <tspan class="cur">▌</tspan></text>
+</svg>

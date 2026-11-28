@@ -83,10 +83,45 @@ unpinned           True
 """
 
 
+APPLY_TERMINAL = """$ tvbox-router apply --dry-run
+[would-apply] hq  (config 9de912ed5806aa5b)
+             + ensure Tailscale auto-start
+             + apply server settings
+             + remove 3 apps: com.google.android.youtube, org.xbmc.kodi, com.android.music
+[    offline] warehouse  (config 41c0e7a1b2d3f4a5)
+             ! cannot connect to 100.64.0.12:5555: connection timed out
+
+$ tvbox-router apply
+[    applied] hq  (config 9de912ed5806aa5b)
+             + Tailscale auto-start ensured
+             + server settings applied
+             + removed 3 apps
+[ up-to-date] branch  (config 7d0f3c9b22e1a4c8)
+[    offline] warehouse  (config 41c0e7a1b2d3f4a5)
+
+$ tvbox-router apply
+[ up-to-date] hq  (config 9de912ed5806aa5b)
+[ up-to-date] branch  (config 7d0f3c9b22e1a4c8)
+[    offline] warehouse  (config 41c0e7a1b2d3f4a5)
+"""
+
+
+STATUS_COLORS = {"applied": "t", "up-to-date": "b", "would-apply": "y", "offline": "m",
+                 "+ ": "t", "! ": "r"}
+
+
 def _term_line(ln: str) -> str:
     if ln.startswith("$"):
         return f'<span class="p">{html.escape(ln)}</span>'
-    return html.escape(ln).replace("True", '<span class="t">True</span>')
+    out = html.escape(ln).replace("True", '<span class="t">True</span>')
+    for word, cls in STATUS_COLORS.items():
+        if word.strip() in ("+", "!") and ln.strip().startswith(word.strip()):
+            return f'<span class="{cls}">{out}</span>'
+        if f"[{word}]" in ln.replace(" ", "") or f"] {word}" in ln:
+            out = out.replace(word, f'<span class="{cls}">{word}</span>', 1)
+    if ln.startswith(("#", "|---")):
+        return f'<span class="m">{out}</span>'
+    return out
 
 
 def terminal_html(text: str) -> str:
@@ -96,6 +131,7 @@ body{{margin:0;background:#0b1220;font:15px/1.5 Consolas,ui-monospace,monospace;
 .win{{margin:18px;border-radius:12px;background:#111827;box-shadow:0 10px 30px #0008;overflow:hidden}}
 .bar{{background:#1f2937;padding:10px 14px}} .d{{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}}
 pre{{margin:0;padding:16px 22px;white-space:pre}} .p{{color:#67e8f9}} .t{{color:#86efac}}
+.b{{color:#93c5fd}} .y{{color:#fde68a}} .m{{color:#9ca3af}} .r{{color:#fca5a5}}
 </style></head><body><div class="win"><div class="bar"><span class="d" style="background:#ef4444"></span>
 <span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span></div><pre>{body}</pre></div></body></html>"""
 
@@ -126,15 +162,19 @@ def main() -> int:
     (DEMO / "report.html").write_text(report.to_html(r), encoding="utf-8")
     (DEMO / "report.md").write_text(report.to_markdown(r), encoding="utf-8")
     (DEMO / "terminal.html").write_text(terminal_html(TERMINAL), encoding="utf-8")
+    (DEMO / "terminal-apply.html").write_text(terminal_html(APPLY_TERMINAL), encoding="utf-8")
     print(f"wrote {DEMO}")
     if args.png:
         browser = find_browser()
         if not browser:
             print("no Edge/Chrome found; skipping PNGs", file=sys.stderr)
             return 1
-        screenshot(browser, DEMO / "report.html", IMAGES / "report.png", "1280,1180")
-        screenshot(browser, DEMO / "terminal.html", IMAGES / "terminal.png", "900,565")
-        print(f"wrote {IMAGES / 'report.png'}, {IMAGES / 'terminal.png'}")
+        shots = [("report.html", "report.png", "1280,1180"), ("terminal.html", "terminal.png", "900,565"),
+                 ("terminal-apply.html", "apply.png", "900,575"),
+                 ("social.html", "social-preview.png", "1280,640")]
+        for page, png, size in shots:
+            screenshot(browser, DEMO / page, IMAGES / png, size)
+            print(f"wrote {IMAGES / png}")
     return 0
 
 
