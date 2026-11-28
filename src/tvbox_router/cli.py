@@ -15,6 +15,7 @@ from pathlib import Path
 from . import (
     __version__,
     debloat,
+    deploy,
     device,
     discovery,
     health,
@@ -141,6 +142,12 @@ def cmd_lock_adb(adb: Adb, ns: argparse.Namespace, http: Http) -> int:
     return 0
 
 
+def cmd_add_adb_key(adb: Adb, ns: argparse.Namespace, http: Http) -> int:
+    adb.connect()
+    print(lockdown.add_key(adb, Path(ns.pubkey)))
+    return 0
+
+
 def cmd_unlock_adb(adb: Adb, ns: argparse.Namespace, http: Http) -> int:
     adb.connect()
     print(lockdown.disable(adb))
@@ -200,6 +207,33 @@ def cmd_wol(adb: Adb | None, ns: argparse.Namespace, http: Http) -> int:
     return 0
 
 
+def cmd_apply(adb: Adb | None, ns: argparse.Namespace, http: Http) -> int:
+    specs = deploy.load_fleet(Path(ns.config))
+    if ns.box:
+        specs = [s for s in specs if s.name in ns.box]
+        if not specs:
+            raise ValueError(f"no box named {ns.box} in {ns.config}")
+    factory: AdbFactory = ns.adb_factory
+    results = []
+    for spec in specs:
+        box_adb = factory(argparse.Namespace(serial=spec.serial, adb=ns.adb))
+        r = deploy.apply_box(box_adb, spec, http, force=ns.force, dry_run=ns.dry_run)
+        results.append(r)
+        if not ns.json:
+            print(f"[{r.status:>10}] {r.box}  (config {r.config_hash})")
+            for c in r.changes:
+                print(f"             + {c}")
+            for p in r.problems:
+                print(f"             ! {p}")
+    if ns.json:
+        print(json.dumps([r.as_dict() for r in results], indent=2))
+    failed = [r for r in results if r.status == "failed"]
+    offline = [r for r in results if r.status == "offline"]
+    if failed or (ns.require_online and offline):
+        return 1
+    return 0
+
+
 def _is_ip(s: str) -> bool:
     try:
         ipaddress.ip_address(s)
@@ -213,8 +247,9 @@ COMMANDS = {
     "tailscale-install": cmd_tailscale_install, "tailscale-login": cmd_tailscale_login,
     "subnets": cmd_subnets, "approve": cmd_approve, "lock-adb": cmd_lock_adb,
     "unlock-adb": cmd_unlock_adb, "health": cmd_health, "discover": cmd_discover, "wol": cmd_wol,
+    "apply": cmd_apply, "add-adb-key": cmd_add_adb_key,
 }
-NO_DEVICE = {"approve"}
+NO_DEVICE = {"approve", "apply"}
 OPTIONAL_DEVICE = {"discover", "wol"}
 
 
@@ -249,6 +284,8 @@ def build_parser() -> argparse.ArgumentParser:
     lk.add_argument("--pubkey", default=str(lockdown.default_pubkey()))
     lk.add_argument("--reboot", action="store_true")
     sub.add_parser("unlock-adb", help="turn adb key auth off again")
+    ak = sub.add_parser("add-adb-key", help="authorize another PC / CI runner's adbkey.pub (root)")
+    ak.add_argument("--pubkey", required=True, help="path to the other machine's adbkey.pub")
     sub.add_parser("health", help="check reachability, VPN, auto-start, adb auth, memory")
 
     ds = sub.add_parser("discover", help="find every reachable network + device and write a report")
@@ -273,6 +310,14 @@ def build_parser() -> argparse.ArgumentParser:
                    help="local = broadcast from this PC; box = through the box (remote offices)")
     w.add_argument("--inventory", default="reports/latest.json")
     w.add_argument("--port", type=int, default=9)
+
+    ap = sub.add_parser("apply", help="converge every box in fleet.toml to its declared state (GitOps)")
+    ap.add_argument("--config", default=os.environ.get("TVBOX_FLEET", "fleet.toml"),
+                    help="fleet config (env TVBOX_FLEET)")
+    ap.add_argument("--box", action="append", metavar="NAME", help="only these boxes (repeatable)")
+    ap.add_argument("--force", action="store_true", help="re-apply even if the box is up to date")
+    ap.add_argument("--dry-run", action="store_true", help="show what would change")
+    ap.add_argument("--require-online", action="store_true", help="exit 1 if any box is offline")
     return p
 
 
@@ -289,6 +334,7 @@ def main(argv: Sequence[str] | None = None, *, adb_factory: AdbFactory = _defaul
             adb = None
         else:
             adb = adb_factory(ns)
+        ns.adb_factory = adb_factory
         return COMMANDS[ns.command](adb, ns, http)  # type: ignore[arg-type]
     except (AdbError, ApiKeyMissing, lockdown.LockdownError, LookupError, ValueError,
             tailscale.ChecksumError, wol.WolError) as exc:

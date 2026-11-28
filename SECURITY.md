@@ -17,7 +17,9 @@ instead. You'll get a reply within 7 days.
 | Tailscale API key exposure | Read only from the `TS_API_KEY` environment variable: never a CLI argument, never written to disk |
 | Shell injection into root scripts | IPs are validated with `ipaddress` and other values are `shlex`-quoted before they reach `su` |
 | Breaking the box with debloat | Protected packages (launcher, settings, VPN, Tailscale, MAC setter…) are never removed. Removal is `pm uninstall -k --user 0`, which `restore` undoes |
-| Network map leaking | `reports/` is git-ignored |
+| Network map leaking | `reports/` and `fleet.toml` are git-ignored; CI reads the fleet from a secret and masks box addresses in logs |
+| CI compromise | CI uses its own adb key (revocable per box) and an ephemeral `tag:ci` tailnet node; deploy never runs for forks or pull requests |
+| Workflow input injection | `workflow_dispatch` inputs are passed through environment variables, never interpolated into scripts |
 
 ## Your responsibilities
 

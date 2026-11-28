@@ -24,3 +24,6 @@ adbkey
 adbkey.pub
 *.pem
 *token*
+
+# Real fleet config (box IPs) - keep out of git; CI reads it from a secret
+fleet.toml

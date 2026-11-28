@@ -1,0 +1,18 @@
+# Desired state of every box. `tvbox-router apply` converges each one to it.
+# Copy to fleet.toml (git-ignored) for local use; in CI it comes from the
+# FLEET_CONFIG secret so box addresses never land in a public repo.
+
+[[box]]
+name = "hq"                          # unique, used with --box
+serial = "100.64.0.10:5555"          # Tailscale IP (or MagicDNS name) + adb port
+routes = ["192.168.10.0/24"]         # LAN the box should be on / advertise
+tune = true                          # never sleep, Wi-Fi always on, no animations
+debloat = true                       # remove DEFAULT_REMOVE + extra_remove
+keep = []                            # packages to keep even if listed for removal
+extra_remove = []                    # additional packages to remove
+install_tailscale = true             # install if missing + ensure always-on VPN
+
+[[box]]
+name = "branch"
+serial = "100.64.0.11:5555"
+routes = ["192.168.20.0/24"]

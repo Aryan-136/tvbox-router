@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tvbox-router"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turn an Android TV box into a Tailscale subnet router, managed over adb"
 readme = "README.md"
 authors = [{ name = "Aryan Pandya" }]
@@ -12,7 +12,7 @@ keywords = ["tailscale", "android-tv", "adb", "subnet-router", "wake-on-lan", "n
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ['tomli>=2; python_version < "3.11"']
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",

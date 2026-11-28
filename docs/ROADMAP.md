@@ -5,6 +5,7 @@ Ideas, roughly ordered by value. Contributions welcome.
 ## Done
 - **Network discovery** (`discover`): all subnets from the box, this PC, Tailscale routes and manual targets; device identification; HTML, Markdown and JSON reports.
 - **Wake-on-LAN** (`wol`): local broadcast, or remote through the box using a temporary MAC pin.
+- **GitOps deploys** (`apply` + `deploy.yml`): push to GitHub and boxes converge when they come online.
 
 ## Next
 - **`provision` command**: run `debloat → tune → tailscale-install → tailscale-login → approve` in one go, with a resume point after sign-in.

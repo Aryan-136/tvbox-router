@@ -130,3 +130,31 @@ def test_cli_restore_needs_input(box, capsys):
 def test_cli_subnets(box, capsys):
     code, out = run(box, ["subnets"], capsys)
     assert code == 0 and "192.168.1.0/24" in out.out
+
+
+def test_add_key_appends_without_touching_adb_secure(adb, box, pubkey):
+    out = lockdown.add_key(adb, pubkey)
+    assert "OK" in out
+    script = box.scripts[-1]
+    assert "ro.adb.secure" not in script and "ADDED" in script
+    assert box.props["ro.adb.secure"] == "0"
+
+
+def test_add_key_needs_root(adb, box, pubkey):
+    box.root = False
+    with pytest.raises(lockdown.LockdownError, match="root"):
+        lockdown.add_key(adb, pubkey)
+
+
+def test_add_key_rejects_private_key(adb, box, tmp_path):
+    bad = tmp_path / "adbkey"
+    bad.write_text("-----BEGIN PRIVATE KEY-----\nabc\n", encoding="utf-8")
+    with pytest.raises(lockdown.LockdownError):
+        lockdown.add_key(adb, bad)
+    assert box.pushed == {}
+
+
+def test_pubkey_comment_with_space_is_accepted():
+    """Regression: Windows usernames with spaces ('user@IT Manager') were rejected."""
+    key = "QAAAA" + "B" * 600 + "= user@IT Manager\n"
+    assert lockdown.validate_pubkey(key).endswith("IT Manager")

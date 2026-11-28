@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-28
+### Added
+- `apply`: GitOps deployment. `fleet.toml` declares each box's desired state, and `apply`
+  converges it idempotently. A config hash is stored on the box, so unchanged boxes are
+  `up-to-date` and offline boxes are skipped and retried.
+- `.github/workflows/deploy.yml`: on push to `main`, every 30 minutes, and on demand, joins the
+  tailnet as `tag:ci` and runs `apply`. Box addresses come from a secret and are masked in logs;
+  the workflow skips itself until secrets exist. See `docs/DEPLOY.md`.
+- `add-adb-key`: authorizes another PC or CI runner on the box (idempotent).
+- `scripts/pull-agent.sh`: a pull-based alternative for an always-on Linux host.
+- README rewritten with a table of contents, features, quick start, troubleshooting and FAQ.
+
+### Fixed
+- `adbkey.pub` files whose comment contains a space (Windows usernames such as `user@IT Manager`)
+  were rejected as invalid.
+
 ## [0.2.0] - 2026-11-28
 ### Added
 - `discover`: one command finds every reachable network (the box's LAN, this PC's adapters,

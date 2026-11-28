@@ -14,7 +14,7 @@ from .adb import Adb, AdbError
 KEYS = "/data/misc/adb/adb_keys"
 PROP_CANDIDATES = ("/system/etc/prop.default", "/default.prop", "/vendor/default.prop")
 REMOTE_PUB = "/data/local/tmp/tvbox_pc.pub"
-PUBKEY_RE = re.compile(r"^[A-Za-z0-9+/=]{100,}( \S+)?\s*$")
+PUBKEY_RE = re.compile(r"^[A-Za-z0-9+/=]{100,}(?:[ \t][^\r\n]*)?$")  # comment may contain spaces
 
 
 class LockdownError(RuntimeError):
@@ -47,6 +47,33 @@ def build_enable_script(prop_path: str) -> str:
         'rm -f "$PUB"; sync',
         'echo "OK keys=$(wc -l < "$K")"',
     ])
+
+
+def build_add_key_script() -> str:
+    """Root shell script: authorize one more public key; doesn't touch ro.adb.secure."""
+    return "\n".join([
+        "set -e",
+        f"PUB={REMOTE_PUB}; K={KEYS}",
+        '[ -s "$PUB" ] || { echo "ERR empty key"; exit 1; }',
+        'touch "$K"',
+        'if grep -qF "$(cat "$PUB")" "$K"; then echo ALREADY;',
+        'else cat "$PUB" >> "$K"; echo >> "$K"; echo ADDED; fi',
+        'chown system:shell "$K"; chmod 640 "$K"; restorecon "$K" 2>/dev/null || true',
+        'rm -f "$PUB"; sync',
+        'echo "OK keys=$(grep -c . "$K")"',
+    ])
+
+
+def add_key(adb: Adb, pubkey: Path) -> str:
+    """Authorize another PC / CI runner. Works whether or not auth is already on."""
+    key = validate_pubkey(pubkey.read_text(encoding="utf-8"))
+    if not adb.has_root():
+        raise LockdownError("root (su) is not available; cannot edit adb_keys")
+    adb.push(str(pubkey), REMOTE_PUB)
+    out = adb.run_root_script(build_add_key_script())
+    if "OK" not in out or key.split()[0] not in adb.root_shell(f"cat {KEYS}"):
+        raise LockdownError(f"adding key failed: {out.strip()}")
+    return out.strip()
 
 
 def build_disable_script(prop_path: str) -> str:

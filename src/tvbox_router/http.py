@@ -7,7 +7,7 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any, Protocol
 
-USER_AGENT = "tvbox-router/0.2"
+USER_AGENT = "tvbox-router/0.3"
 
 
 class Http(Protocol):

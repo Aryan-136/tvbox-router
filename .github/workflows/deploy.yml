@@ -1,0 +1,112 @@
+name: Deploy to boxes
+
+# GitOps: every push to main and every 30 minutes, join the tailnet and converge
+# each box in the fleet to its declared state. Offline boxes are skipped and
+# retried on the next run, so a box that comes back online is updated within ~30 min.
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "pyproject.toml", ".github/workflows/deploy.yml"]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-apply even if boxes are up to date"
+        type: boolean
+        default: false
+      box:
+        description: "Only this box name (blank = all)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Never run for forks, and only on the main branch of this repo.
+    if: github.repository == 'Aryan-136/tvbox-router' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Check deploy secrets
+        id: chk
+        env:
+          TS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          ADB_KEY: ${{ secrets.ADB_KEY }}
+          FLEET: ${{ secrets.FLEET_CONFIG }}
+        run: |
+          if [ -z "$TS_ID" ] || [ -z "$TS_SECRET" ] || [ -z "$ADB_KEY" ] || [ -z "$FLEET" ]; then
+            echo "::notice::Deploy secrets not configured (see docs/DEPLOY.md) - skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.run == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Write fleet config and mask box addresses
+        if: steps.chk.outputs.run == 'true'
+        env:
+          FLEET: ${{ secrets.FLEET_CONFIG }}
+        run: |
+          printf '%s\n' "$FLEET" > fleet.toml
+          python - <<'PY'
+          import tomllib
+          for b in tomllib.load(open("fleet.toml", "rb"))["box"]:
+              for v in [b["serial"], b["serial"].rsplit(":", 1)[0], *b.get("routes", [])]:
+                  print(f"::add-mask::{v}")
+          PY
+
+      - name: Join tailnet (ephemeral, tag:ci)
+        if: steps.chk.outputs.run == 'true'
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Install adb + CI adb key
+        if: steps.chk.outputs.run == 'true'
+        env:
+          ADB_KEY: ${{ secrets.ADB_KEY }}
+          ADB_KEY_PUB: ${{ secrets.ADB_KEY_PUB }}
+        run: |
+          curl -fsSLo pt.zip https://dl.google.com/android/repository/platform-tools-latest-linux.zip
+          unzip -q pt.zip && echo "$PWD/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p ~/.android && umask 077
+          printf '%s\n' "$ADB_KEY" > ~/.android/adbkey
+          [ -n "$ADB_KEY_PUB" ] && printf '%s\n' "$ADB_KEY_PUB" > ~/.android/adbkey.pub || true
+
+      - name: Install tvbox-router
+        if: steps.chk.outputs.run == 'true'
+        run: python -m pip install .
+
+      - name: Apply fleet
+        if: steps.chk.outputs.run == 'true'
+        env:  # inputs via env, never interpolated into the script (injection-safe)
+          FORCE: ${{ inputs.force }}
+          ONLY_BOX: ${{ inputs.box }}
+        run: |
+          args=(apply --config fleet.toml)
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          if [ -n "$ONLY_BOX" ]; then args+=(--box "$ONLY_BOX"); fi
+          tvbox-router "${args[@]}"
+
+      - name: Clean up secrets
+        if: always()
+        run: rm -f fleet.toml ~/.android/adbkey ~/.android/adbkey.pub

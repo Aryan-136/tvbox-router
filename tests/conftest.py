@@ -111,6 +111,9 @@ class FakeBox:
         if cmd.startswith("su 0 sh /data/local/tmp/tvbox_script.sh"):
             script = self.pushed["/data/local/tmp/tvbox_script.sh"]
             self.scripts.append(script)
+            if "echo ADDED" in script:
+                self.adb_keys += self.pushed.get("/data/local/tmp/tvbox_pc.pub", "")
+                return "ADDED\nOK keys=2\n"
             if "ro.adb.secure=1" in script and "tvbox_pc.pub" in script:
                 self.adb_keys += self.pushed.get("/data/local/tmp/tvbox_pc.pub", "")
                 self.props["ro.adb.secure"] = "1"
@@ -124,6 +127,8 @@ class FakeBox:
             return f"{m.group(1)} dev wlan0 src 192.168.1.50 uid 0\n"
         if cmd.startswith("for i in "):
             return BOX_ARP
+        if m := re.fullmatch(r"cat (\S+) 2>/dev/null", cmd):
+            return self.pushed.get(m.group(1), "")
         if cmd.startswith("su 0 sh -c"):
             inner = cmd[len("su 0 sh -c "):].strip("'")
             if inner.startswith("grep -s ro.adb.secure /system/etc/prop.default"):
