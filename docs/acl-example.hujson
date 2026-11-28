@@ -1,0 +1,33 @@
+// Example Tailscale access policy for a tvbox-router deployment.
+// Paste the relevant parts into Admin console -> Access controls.
+// Replace the example emails, tags and subnets with your own.
+{
+  "tagOwners": {
+    "tag:tvbox": ["autogroup:admin"],
+  },
+
+  "groups": {
+    "group:it":    ["admin@example.com"],
+    "group:staff": ["staff1@example.com", "staff2@example.com"],
+  },
+
+  // Auto-approve the office LANs advertised by boxes tagged tag:tvbox,
+  // so moving a box to a new office needs no manual approval.
+  "autoApprovers": {
+    "routes": {
+      "192.168.10.0/24": ["tag:tvbox"], // office A
+      "192.168.20.0/24": ["tag:tvbox"], // office B
+    },
+  },
+
+  "acls": [
+    // IT can reach everything on both office LANs, and adb on the boxes.
+    {"action": "accept", "src": ["group:it"], "dst": [
+      "192.168.10.0/24:*", "192.168.20.0/24:*", "tag:tvbox:5555",
+    ]},
+    // Staff can only use file shares / FTP / web apps on the LANs.
+    {"action": "accept", "src": ["group:staff"], "dst": [
+      "192.168.10.0/24:21,80,443,445", "192.168.20.0/24:21,80,443,445",
+    ]},
+  ],
+}

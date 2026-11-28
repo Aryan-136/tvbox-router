@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime artifacts (may contain device details)
+downloads/
+*.apk
+removed-apps*.json
+reports/
+*.log
+
+# Secrets — never commit
+.env
+*.env
+adbkey
+adbkey.pub
+*.pem
+*token*

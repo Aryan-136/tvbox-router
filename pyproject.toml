@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvbox-router"
+version = "0.2.0"
+description = "Turn an Android TV box into a Tailscale subnet router, managed over adb"
+readme = "README.md"
+authors = [{ name = "Aryan Pandya" }]
+keywords = ["tailscale", "android-tv", "adb", "subnet-router", "wake-on-lan", "network-discovery"]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://github.com/Aryan-136/tvbox-router"
+Issues = "https://github.com/Aryan-136/tvbox-router/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[project.scripts]
+tvbox-router = "tvbox_router.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: talks to a real box (needs TVBOX_SERIAL)"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108", "E501"]
+"src/tvbox_router/report.py" = ["E501"]  # embedded CSS/HTML
+"scripts/make_demo_assets.py" = ["E501"]  # embedded CSS/HTML

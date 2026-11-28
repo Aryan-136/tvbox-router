@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <linearGradient id="tun" x1="0" x2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="400" rx="16" fill="#ffffff"/>
+  <text x="480" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">tvbox-router: plug in a TV box, reach the whole office LAN from anywhere</text>
+
+  <!-- Office LAN -->
+  <rect x="24" y="64" width="330" height="312" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="40" y="90" font-size="15" font-weight="700" fill="#0f172a">Office LAN</text>
+  <text x="40" y="108" font-size="12" fill="#475569">e.g. 192.168.10.0/24 — no port forwarding</text>
+  <g font-size="13" fill="#0f172a">
+    <rect x="40" y="124" width="140" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="54" y="148">🗄  NAS / FTP</text>
+    <rect x="196" y="124" width="140" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="210" y="148">🖨  Printer</text>
+    <rect x="40" y="172" width="140" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="54" y="196">📹  CCTV / DVR</text>
+    <rect x="196" y="172" width="140" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="210" y="196">💻  Office PCs</text>
+  </g>
+  <line x1="188" y1="214" x2="188" y2="262" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="64" y="262" width="248" height="96" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="188" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">📦 Android TV box</text>
+  <text x="188" y="310" text-anchor="middle" font-size="12" fill="#065f46">Tailscale app · subnet router</text>
+  <text x="188" y="328" text-anchor="middle" font-size="12" fill="#065f46">always-on VPN · adb key-auth</text>
+  <text x="188" y="346" text-anchor="middle" font-size="12" fill="#065f46">debloated · never sleeps</text>
+
+  <!-- Tunnel -->
+  <path d="M 312 310 C 430 310, 520 210, 630 210" fill="none" stroke="url(#tun)" stroke-width="6" stroke-linecap="round"/>
+  <text x="450" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#4338ca">WireGuard tunnel (Tailscale)</text>
+  <text x="450" y="194" text-anchor="middle" font-size="12" fill="#475569">works behind NAT / CGNAT</text>
+
+  <!-- You -->
+  <rect x="630" y="64" width="306" height="312" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="646" y="90" font-size="15" font-weight="700" fill="#0f172a">You, anywhere</text>
+  <text x="646" y="108" font-size="12" fill="#475569">laptop · phone · another office</text>
+  <rect x="646" y="124" width="274" height="72" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="660" y="148" font-size="13" font-weight="600" fill="#0f172a">Open office IPs directly</text>
+  <text x="660" y="168" font-size="12" font-family="Consolas, monospace" fill="#334155">ftp://192.168.10.20</text>
+  <text x="660" y="186" font-size="12" font-family="Consolas, monospace" fill="#334155">\\192.168.10.30\share</text>
+  <rect x="646" y="206" width="274" height="156" rx="10" fill="#0f172a"/>
+  <text x="660" y="230" font-size="12" font-family="Consolas, monospace" fill="#a5f3fc">$ tvbox-router health</text>
+  <text x="660" y="250" font-size="12" font-family="Consolas, monospace" fill="#a5f3fc">$ tvbox-router discover --open</text>
+  <text x="660" y="270" font-size="12" font-family="Consolas, monospace" fill="#a5f3fc">$ tvbox-router wol acct-pc</text>
+  <text x="660" y="290" font-size="12" font-family="Consolas, monospace" fill="#a5f3fc">$ adb connect 100.x.y.z:5555</text>
+  <text x="660" y="318" font-size="11" fill="#94a3b8">manage the box over the same tunnel</text>
+  <text x="660" y="336" font-size="11" fill="#94a3b8">(adb is key-authenticated)</text>
+</svg>

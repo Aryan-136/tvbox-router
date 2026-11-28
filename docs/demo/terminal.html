@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1220;font:15px/1.5 Consolas,ui-monospace,monospace;color:#d1d5db}
+.win{margin:18px;border-radius:12px;background:#111827;box-shadow:0 10px 30px #0008;overflow:hidden}
+.bar{background:#1f2937;padding:10px 14px} .d{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+pre{margin:0;padding:16px 22px;white-space:pre} .p{color:#67e8f9} .t{color:#86efac}
+</style></head><body><div class="win"><div class="bar"><span class="d" style="background:#ef4444"></span>
+<span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span></div><pre><span class="p">$ tvbox-router health</span>
+reachable            <span class="t">True</span>
+uptime_s             86512.4
+mem_available_mb     1264
+tailscale_installed  <span class="t">True</span>
+tailscale_ip         100.64.0.10
+always_on_vpn        <span class="t">True</span>
+adb_auth             <span class="t">True</span>
+lan_subnets          [&#x27;192.168.10.0/24&#x27;]
+problems             []
+ok                   <span class="t">True</span>
+
+<span class="p">$ tvbox-router wol acct-pc</span>
+mac                02:00:00:0a:00:2c
+ip                 192.168.10.44
+via                box
+iface              wlan0
+mac_pinned_on_box  <span class="t">True</span>
+sent_from_pc       [&#x27;192.168.10.44:9&#x27;, &#x27;192.168.10.44:9&#x27;, &#x27;192.168.10.44:9&#x27;]
+unpinned           <span class="t">True</span></pre></div></body></html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Remote Wake-on-LAN through the box</text>
+  <text x="480" y="58" text-anchor="middle" font-size="12.5" fill="#475569">Broadcasts can't cross the tunnel, and a sleeping PC can't answer ARP. So the box pins its MAC for a moment.</text>
+
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="30" y="90" width="200" height="70" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="130" y="122" fill="#3730a3">Your PC</text><text x="130" y="142" font-size="11.5" font-weight="400" fill="#3730a3">tvbox-router wol acct-pc</text>
+    <rect x="380" y="90" width="200" height="70" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="480" y="122" fill="#065f46">TV box (root)</text><text x="480" y="142" font-size="11.5" font-weight="400" fill="#065f46">subnet router on office LAN</text>
+    <rect x="730" y="90" width="200" height="70" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <text x="830" y="122" fill="#9a3412">Sleeping PC</text><text x="830" y="142" font-size="11.5" font-weight="400" fill="#9a3412">192.168.10.44 · WoL on</text>
+  </g>
+
+  <g font-size="12.5" fill="#0f172a">
+    <line x1="230" y1="112" x2="378" y2="112" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="304" y="104" text-anchor="middle">① adb: pin IP → MAC</text>
+    <line x1="230" y1="140" x2="378" y2="140" stroke="#7c3aed" stroke-width="3" marker-end="url(#a)"/>
+    <text x="304" y="178" text-anchor="middle" fill="#6d28d9">② 3× magic packet (UDP 9)</text>
+    <text x="304" y="194" text-anchor="middle" fill="#6d28d9">via Tailscale subnet route</text>
+    <line x1="580" y1="125" x2="728" y2="125" stroke="#7c3aed" stroke-width="3" marker-end="url(#a)"/>
+    <text x="650" y="113" text-anchor="middle" fill="#6d28d9">frame to pinned MAC</text>
+  </g>
+
+  <rect x="30" y="220" width="900" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="50" y="244" font-size="12.5" fill="#0f172a"><tspan font-weight="700">③ Unpin.</tspan> The neighbour entry is removed straight away, so if DHCP later gives that IP to another device, remote access to it still works.</text>
+  <text x="50" y="264" font-size="12.5" fill="#475569">On the same LAN, <tspan font-family="Consolas, monospace">--via local</tspan> just broadcasts. The MAC comes from the last <tspan font-family="Consolas, monospace">discover</tspan> report.</text>
+</svg>
